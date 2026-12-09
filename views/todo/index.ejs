@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODOアプリ</title>
+</head>
+<body>
+  <h1>TODOアプリ</h1>
+
+  <form id="todo-form">
+    <label for="todo-title">タイトル</label>
+    <input
+      type="text"
+      id="todo-title"
+      maxlength="100"
+      placeholder="TODOを入力してください"
+      required
+    >
+    <button type="submit">登録</button>
+  </form>
+
+  <p id="loading" hidden>読み込み中...</p>
+  <p id="error" role="alert"></p>
+
+  <h2>TODO一覧</h2>
+  <ul id="todo-list"></ul>
+
+  <a href="/">TOPページへ戻る</a>
+
+  <script src="/todo/todo.js"></script>
+</body>
+</html>
