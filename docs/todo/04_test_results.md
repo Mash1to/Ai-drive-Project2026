@@ -54,9 +54,21 @@
 
 ## 5. Vercel Previewテスト
 
-- URL：未確定
-- 実施日：未実施
-- 結果：未実施
+- URL：https://ai-drive-project2026-hdm6heyp6-mash1tos-projects.vercel.app/
+- 実施日：2026年12月9日
+- 対象ブランチ：feature/todo-v1
+
+| 確認内容 | 判定 |
+|---|---|
+| TOPページの表示 | 合格 |
+| DB接続確認 | 合格 |
+| 商品一覧の表示 | 合格 |
+| TODO APIの一覧取得 | 合格 |
+| TODO画面の表示 | 合格 |
+| TODOの新規登録 | 合格 |
+| 完了状態の更新 | 合格 |
+| 再読み込み後の状態保持 | 合格 |
+| TODOの削除 | 合格 |
 
 ## 6. Vercel Productionテスト
 
