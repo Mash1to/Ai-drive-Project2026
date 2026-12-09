@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import path from 'path';
 import { pool } from './db';
+import todoRouter from './src/apps/todo/todoRouter';
 
 const app = express();
 const port: number = 3000;
@@ -101,6 +102,15 @@ app.post('/db-sample/:id/delete', async (req, res) => {
   }
 });
 
+// TODO APIの登録
+app.use('/api/v1/todos', todoRouter);
+
+// TODO画面の表示
+app.get('/todo', (_req: Request, res: Response): void => {
+  res.render('todo/index');
+});
+
 app.listen(port, (): void => {
   console.log(`Server started: http://localhost:${port}`);
 });
+
