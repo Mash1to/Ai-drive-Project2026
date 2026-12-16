@@ -86,21 +86,48 @@ npm audit fixを実行し、npm auditで既知の脆弱性が0件となったこ
 
 修正後のTypeScriptビルドは成功した。既存機能およびAI質問機能についても動作を確認した。
 
-## 6. Vercel Previewテスト
+## Preview環境での動作確認
 
-- URL：未確定
-- 対象コミット：未確定
-- アクセス保護：未確認
-- AI_DEMO_ENABLED：初期設定false
+- 実施日：2026年12月16日
+- ブランチ：feature/ai-app
+- 検証対象コミット：794c923
+- Preview URL：
+  https://ai-drive-project2026-94nhqmqcu-mash1tos-projects.vercel.app/
+- AI_DEMO_ENABLED：true（Preview限定）
+- 使用モデル：gemini-3.5-flash-lite
+- Deployment Protection：Standard Protection
 
-| 確認項目 | 判定 |
-|---|---|
-| デプロイ成功 | 未実施 |
-| アクセス保護 | 未実施 |
-| AI API停止 | 未実施 |
-| 保護済み環境でのAI質問 | 未実施 |
-| 履歴表示 | 未実施 |
-| 既存機能の動作 | 未実施 |
+| 確認項目 | 結果 | 判定 |
+|---|---|---|
+| 初回デプロイ時のAI機能停止 | DEMO_DISABLED | PASS |
+| 未認証のAI画面アクセス | HTTP 302 | PASS |
+| 未認証の履歴取得API | HTTP 302 | PASS |
+| 未認証の質問送信API | HTTP 401 | PASS |
+| 認証後のAI画面表示 | 正常表示 | PASS |
+| Geminiによる回答生成 | 正常生成 | PASS |
+| 質問・回答の履歴表示 | 正常表示 | PASS |
+| 再読み込み後の履歴保持 | 正常保持 | PASS |
+| TOPページ | 正常動作 | PASS |
+| TODOアプリ | 正常動作 | PASS |
+| 商品管理機能 | 正常動作 | PASS |
+
+### AI質問の実行結果
+
+- 質問：日本で最も高い山は何ですか？
+- 回答：富士山（標高3,776メートル）
+- 実行日時：2026年12月16日 15:38:41
+- 履歴保存：正常
+- 再読み込み後の履歴取得：正常
+
+### セキュリティ確認
+
+初回デプロイではAI機能を無効化し、
+未認証アクセスが遮断されることを確認した。
+その後、Preview限定でAI機能を有効化し、
+再デプロイ後もアクセス保護が機能することを確認した。
+
+ProductionのAI_DEMO_ENABLEDはfalseを維持する。
+Production環境の動作確認はmainへの統合後に実施する。
 
 ## 7. Vercel Productionテスト
 
