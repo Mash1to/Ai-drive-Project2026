@@ -6,7 +6,7 @@
 |---|---|
 | 実施日 | 2026年12月9日 |
 | ブランチ | feature/ai-app |
-| 対象コミット | コミット後に記録 |
+| 対象コミット | 794c923（ローカル検証後の実装コミット） |
 | 実行環境 | Local |
 | URL | http://localhost:3000/ai/ |
 | データベース | Neon PostgreSQL |
@@ -86,16 +86,21 @@ npm audit fixを実行し、npm auditで既知の脆弱性が0件となったこ
 
 修正後のTypeScriptビルドは成功した。既存機能およびAI質問機能についても動作を確認した。
 
-## Preview環境での動作確認
+2026年12月16日のコミット前の確認でも、TypeScriptビルドの成功およびnpm auditで脆弱性0件であることを確認した。
+
+## 6. Preview環境での動作確認
+
+### 6.1 テスト環境
 
 - 実施日：2026年12月16日
 - ブランチ：feature/ai-app
 - 検証対象コミット：794c923
-- Preview URL：
-  https://ai-drive-project2026-94nhqmqcu-mash1tos-projects.vercel.app/
+- Preview URL：https://ai-drive-project2026-94nhqmqcu-mash1tos-projects.vercel.app/
 - AI_DEMO_ENABLED：true（Preview限定）
 - 使用モデル：gemini-3.5-flash-lite
 - Deployment Protection：Standard Protection
+
+### 6.2 テスト結果
 
 | 確認項目 | 結果 | 判定 |
 |---|---|---|
@@ -111,7 +116,7 @@ npm audit fixを実行し、npm auditで既知の脆弱性が0件となったこ
 | TODOアプリ | 正常動作 | PASS |
 | 商品管理機能 | 正常動作 | PASS |
 
-### AI質問の実行結果
+### 6.3 AI質問の実行結果
 
 - 質問：日本で最も高い山は何ですか？
 - 回答：富士山（標高3,776メートル）
@@ -119,34 +124,119 @@ npm audit fixを実行し、npm auditで既知の脆弱性が0件となったこ
 - 履歴保存：正常
 - 再読み込み後の履歴取得：正常
 
-### セキュリティ確認
+画面上での回答生成および履歴保持を確認した。
+質問送信成功時のHTTPステータスは直接記録していない。
 
-初回デプロイではAI機能を無効化し、
-未認証アクセスが遮断されることを確認した。
-その後、Preview限定でAI機能を有効化し、
-再デプロイ後もアクセス保護が機能することを確認した。
+### 6.4 セキュリティ確認
 
-ProductionのAI_DEMO_ENABLEDはfalseを維持する。
-Production環境の動作確認はmainへの統合後に実施する。
+初回デプロイではAI機能を無効化し、未認証アクセスが遮断されることを確認した。
 
-## 7. Vercel Productionテスト
+当初はシークレットウィンドウでAI質問画面が表示されたが、すべてのシークレットウィンドウを閉じて再検証したところ、Vercelの認証画面へ転送された。
 
-- URL：未確定
-- AI_DEMO_ENABLED：falseを設定予定
+さらに、curlによる未認証アクセスの検証を実施し、画面および履歴取得APIがHTTP 302、質問送信APIがHTTP 401を返すことを確認した。
 
-| 確認項目 | 判定 |
-|---|---|
-| デプロイ成功 | 未実施 |
-| 質問APIの503応答 | 未実施 |
-| 履歴APIの503応答 | 未実施 |
-| TOPページ | 未実施 |
-| TODOアプリ | 未実施 |
-| 商品管理機能 | 未実施 |
+アクセス保護の確認後、Preview限定でGemini APIキーとモデル名を登録し、AI_DEMO_ENABLEDをtrueに設定した。
+
+再デプロイ後も同様のアクセス保護が機能することを確認した。
+
+ProductionのAI_DEMO_ENABLEDはfalseを維持した。
+mainへの統合後、Production環境で両APIがHTTP 503を返すことを確認した。
+
+## 7. Production環境での動作確認
+
+### 7.1 テスト環境
+
+- 実施日：2026年12月16日
+- ブランチ：main
+- 検証対象コミット：4706d1b
+- Production URL：https://ai-drive-project2026-psi.vercel.app/
+- AI_DEMO_ENABLED：false
+- デプロイ結果：Ready
+
+### 7.2 テスト結果
+
+| 確認項目 | 結果 | 判定 |
+|---|---|---|
+| Productionデプロイ | 正常終了 | PASS |
+| 履歴取得API | HTTP 503 / DEMO_DISABLED | PASS |
+| 質問送信API | HTTP 503 / DEMO_DISABLED | PASS |
+| requestIdの生成 | リクエストごとに異なるID | PASS |
+| TOPページ | 正常表示 | PASS |
+| TODOアプリ | 正常動作 | PASS |
+| 商品一覧 | 正常表示 | PASS |
+| 商品登録 | 正常動作 | PASS |
+| 商品削除 | 正常動作 | PASS |
+
+### 7.3 API停止確認の実測結果
+
+#### 履歴取得API
+
+- メソッド：GET
+- エンドポイント：/api/ai/history
+- 実施日時：2026年12月16日 15:47:22
+- HTTPステータス：503 Service Unavailable
+- エラーコード：DEMO_DISABLED
+- メッセージ：現在AI質問機能は停止しています
+- requestId：40b41d28-9f42-475e-b194-0a1171342d22
+
+#### 質問送信API
+
+- メソッド：POST
+- エンドポイント：/api/ai/ask
+- 実施日時：2026年12月16日 15:47:23
+- HTTPステータス：503 Service Unavailable
+- エラーコード：DEMO_DISABLED
+- メッセージ：現在AI質問機能は停止しています
+- requestId：49b48e2e-58b1-4025-848b-8bf3357b92f3
+
+両APIがHTTP 503およびDEMO_DISABLEDを返すことを確認した。
+また、リクエストごとに異なるrequestIdが生成されることを確認した。
+
+### 7.4 既存機能の回帰テスト
+
+以下の既存機能について、正常に動作することを本人確認した。
+
+- TOPページ：/
+- TODOアプリ：/todo
+- 商品一覧：/db-sample
+- 商品新規登録：/db-sample/new
+- 商品削除機能
+
+AI質問アプリの追加による既存機能への影響は確認されなかった。
+
+### 7.5 環境ごとの設定
+
+| 項目 | Preview | Production |
+|---|---|---|
+| AI_DEMO_ENABLED | true | false |
+| GEMINI_API_KEY | 登録済み | 未登録 |
+| GEMINI_MODEL | gemini-3.5-flash-lite | 未登録 |
+| Deployment Protection | Standard Protection | 一般公開 |
+| AI質問機能 | 有効 | 無効 |
+
+APIキーの実際の値はドキュメントおよびGitに記録しない。
 
 ## 8. 総合結果
 
 ローカル環境において、実際のGemini APIによる回答生成、Neonへの保存、履歴取得、非同期UI、入力検証およびデモ停止が動作することを確認した。
 
-一部の異常系テストについては詳細な実測記録が不足している。また、タイムアウト、DB障害、SDKの再試行制御等は未実施とする。
+Preview環境では、Vercel Authenticationによるアクセス保護を確認した後、AI機能を有効化した。
+回答生成、履歴保存、再読み込み後の履歴取得が正常に動作することを確認した。
 
-Vercelへの公開およびProduction環境でのAI API停止確認は次の工程で行う。
+Production環境ではAI_DEMO_ENABLEDをfalseに維持し、履歴取得APIと質問送信APIがHTTP 503およびDEMO_DISABLEDを返すことを確認した。
+
+また、TOPページ、TODOアプリ、商品管理機能についても正常に動作することを確認した。
+
+一部の異常系テストについては詳細な実測記録が不足している。
+タイムアウト、DB障害、SDKの再試行制御等については未実施とし、今後の確認課題とする。
+
+AI質問アプリV1の実装、公開および主要機能の動作確認は完了した。
+講師への動作提示は今後実施する。
+
+## 9. 関連コミット
+
+| コミットID | 内容 |
+|---|---|
+| 794c923 | AI質問アプリV1の実装 |
+| 497ad05 | Preview環境のテスト結果の記録 |
+| 4706d1b | mainへの統合・Production検証対象 |
