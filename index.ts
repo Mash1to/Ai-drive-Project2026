@@ -2,9 +2,15 @@ import express, { Request, Response } from 'express';
 import path from 'path';
 import { pool } from './db';
 import todoRouter from './src/apps/todo/todoRouter';
+import aiRouter from './src/apps/ai/aiRouter';
 
 const app = express();
 const port: number = 3000;
+
+// AI専用APIの登録
+app.use('/api/ai', aiRouter);
+
+app.use(express.urlencoded({ extended: true }));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(process.cwd(), 'public')));

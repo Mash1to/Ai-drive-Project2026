@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>AI質問アプリ</title>
+</head>
+<body>
+
+    <h1>AI質問アプリ</h1>
+
+    <form id="questionForm">
+        <label for="prompt">質問を入力してください</label>
+        <br>
+
+        <textarea
+            id="prompt"
+            rows="5"
+            cols="50"
+            disabled
+        ></textarea>
+
+        <br>
+
+        <button
+            id="submitButton"
+            type="submit"
+            disabled
+        >送信</button>
+    </form>
+
+    <p id="statusMessage" role="status"></p>
+    <p id="errorMessage" role="alert"></p>
+
+    <hr>
+
+    <h2>質問履歴</h2>
+
+    <div id="historyList"></div>
+
+    <hr>
+
+    <a href="/">TOPページへ戻る</a>
+
+    <script src="/ai/app.js" defer></script>
+
+</body>
+</html>
